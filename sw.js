@@ -1,6 +1,6 @@
 // Service worker mínimo: red primero, caché solo como respaldo si no hay conexión.
-const CACHE = "conversa-v3";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "conversa-v6";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"].concat(["en","fr","de","pt","it","ja"].map(l => "./manifest-" + l + ".webmanifest"));
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
@@ -17,6 +17,7 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== self.location.origin) return;  // nunca cachear respuestas de otros orígenes
   e.respondWith(
     fetch(e.request)
       .then(res => {

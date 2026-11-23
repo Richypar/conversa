@@ -1,0 +1,25 @@
+{
+  "name": "Conversa: live captions",
+  "short_name": "Conversa",
+  "description": "Live transcription of conversations with speaker separation, for deaf people.",
+  "lang": "en",
+  "start_url": "./?lang=en",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1420",
+  "theme_color": "#0f1420",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

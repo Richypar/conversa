@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" id="htmlRoot">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1420">
-<title>Conversa — subtítulos en vivo</title>
+<title>Conversa: subtítulos en vivo</title>
+<meta name="description" content="Subtítulos en vivo de cualquier conversación, con el nombre y el color de cada persona que habla. Pensada para personas sordas. No guarda nada.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -267,16 +268,16 @@
 <header>
   <div class="brand">💬 Conversa<span id="engTag"></span></div>
   <div class="tools">
-    <button id="btnFontMinus" title="Letra más pequeña">A−</button>
-    <button id="btnFontPlus" title="Letra más grande">A+</button>
-    <button id="btnTheme" title="Cambiar tema">🌙</button>
-    <button id="btnClear" title="Borrar la conversación">🗑️</button>
-    <button id="btnSettings" title="Ajustes">⚙️</button>
+    <button id="btnFontMinus">A−</button>
+    <button id="btnFontPlus">A+</button>
+    <button id="btnTheme">🌙</button>
+    <button id="btnClear">🗑️</button>
+    <button id="btnSettings">⚙️</button>
   </div>
 </header>
 
 <main id="feed">
-  <div id="empty">Pulsa el botón verde de abajo para empezar a escuchar la conversación</div>
+  <div id="empty"></div>
   <div id="bubbles"></div>
   <div id="interim"></div>
 </main>
@@ -284,62 +285,59 @@
 <div id="banner"></div>
 
 <footer>
-  <div id="status"><span id="dot"></span><span id="statusTxt">Parado</span></div>
-  <button id="btnMain">🎤 Empezar</button>
+  <div id="status"><span id="dot"></span><span id="statusTxt"></span></div>
+  <button id="btnMain"></button>
 </footer>
 
 <dialog id="dlg">
-  <h2>Ajustes</h2>
+  <h2 id="dlgTitle"></h2>
 
-  <label>Motor de transcripción</label>
+  <label for="selLang" id="lblLang"></label>
+  <select id="selLang"></select>
+  <label for="selAsr" id="lblAsr"></label>
+  <select id="selAsr"></select>
+
+  <label id="lblEngine"></label>
   <div class="seg">
     <button id="segDg" type="button">Deepgram</button>
     <button id="segSm" type="button">Speechmatics</button>
   </div>
 
   <div id="grpDg">
-    <label for="inpKey">Clave de API de Deepgram</label>
-    <input type="password" id="inpKey" autocomplete="off" placeholder="Pega aquí la clave">
+    <label for="inpKey" id="lblKeyDg"></label>
+    <input type="password" id="inpKey" autocomplete="off">
   </div>
 
   <div id="grpSm">
-    <label for="inpKeySm">Clave de API de Speechmatics</label>
-    <input type="password" id="inpKeySm" autocomplete="off" placeholder="Pega aquí la clave">
-    <label for="inpVocab">Nombres y palabras frecuentes (opcional)</label>
-    <textarea id="inpVocab" rows="2" placeholder="Marta, Villanueva, bizcocho…"></textarea>
+    <label for="inpKeySm" id="lblKeySm"></label>
+    <input type="password" id="inpKeySm" autocomplete="off">
+    <label for="inpVocab" id="lblVocab"></label>
+    <textarea id="inpVocab" rows="2"></textarea>
   </div>
 
-  <label for="selMic">Micrófono</label>
-  <select id="selMic"><option value="">Automático</option></select>
+  <label for="selMic" id="lblMic"></label>
+  <select id="selMic"><option value=""></option></select>
 
   <label class="chk" style="margin-top:16px">
     <input type="checkbox" id="chkFilters" checked>
-    Filtros de voz de Chrome (ruido y eco)
+    <span id="lblFilters"></span>
   </label>
 
-  <div class="help">
-    <b>¿Cómo consigo las claves?</b> (solo hay que hacerlo una vez por motor)
-    <ol>
-      <li><b>Deepgram:</b> cuenta en <a href="https://console.deepgram.com" target="_blank" rel="noopener">console.deepgram.com</a> (200&nbsp;$ de regalo) → <i>API Keys</i> → <i>Create a New API Key</i>.</li>
-      <li><b>Speechmatics:</b> cuenta en <a href="https://portal.speechmatics.com" target="_blank" rel="noopener">portal.speechmatics.com</a> (100&nbsp;$ de regalo) → <i>API Keys</i> → crear clave.</li>
-    </ol>
-    Si el micrófono capta lejos o con ruido, prueba a desmarcar los filtros de voz.
-  </div>
-  <div class="privacy">
-    🔒 <b>Privacidad:</b> la conversación no se guarda en ningún sitio. Al cerrar la aplicación se borra todo. Solo las claves y tus preferencias quedan guardadas en esta tablet.
-    <br><span style="opacity:.6">Versión 1.2</span>
-  </div>
+  <div class="help" id="helpBox"></div>
+  <div class="privacy" id="privacyBox"></div>
   <div class="dlg-row">
-    <button class="btn-pri" id="btnSave">Guardar</button>
-    <button class="btn-sec" id="btnDemo">Ver demostración</button>
-    <button class="btn-sec" id="btnCloseDlg">Cerrar</button>
+    <button class="btn-pri" id="btnSave"></button>
+    <button class="btn-sec" id="btnDemo"></button>
+    <button class="btn-sec" id="btnCloseDlg"></button>
   </div>
 </dialog>
 
 <script>
 "use strict";
 
-/* ---------- Estado ---------- */
+/* ---------- Idiomas (v1.3): interfaz en 7 idiomas y lengua de la conversación aparte ---------- */
+const I18N = {"es": {"title": "Conversa: subtítulos en vivo", "empty": "Pulsa el botón verde de abajo para empezar a escuchar la conversación", "stopped": "En pausa", "connecting": "Conectando…", "reconnecting": "Reconectando…", "demo_prefix": "Demo ", "start": "🎤 Empezar", "stop": "⏹ Parar", "person": "Persona {n}", "tap_name": "Toca para poner nombre", "prev_conv": "Conversación anterior", "confirm_clear": "¿Seguro?", "font_minus": "Letra más pequeña", "font_plus": "Letra más grande", "theme": "Cambiar tema", "clear": "Borrar la conversación", "settings": "Ajustes", "lang_ui": "Idioma de la app", "lang_asr": "Idioma de la conversación (lo que se transcribe)", "engine": "Motor de transcripción", "key_dg": "Clave de API de Deepgram", "key_sm": "Clave de API de Speechmatics", "key_ph": "Pega aquí la clave", "vocab": "Nombres y palabras frecuentes (opcional)", "vocab_ph": "Marta, Villanueva, bizcocho…", "mic": "Micrófono", "mic_auto": "Automático", "mic_n": "Micrófono {n}", "filters": "Filtros de voz de Chrome (ruido y eco)", "help": "<b>¿Cómo consigo las claves?</b> (solo hay que hacerlo una vez por motor)<ol><li><b>Deepgram:</b> cuenta en <a href=\"https://console.deepgram.com\" target=\"_blank\" rel=\"noopener\">console.deepgram.com</a> (200&nbsp;$ de regalo) → <i>API Keys</i> → <i>Create a New API Key</i>.</li><li><b>Speechmatics:</b> cuenta en <a href=\"https://portal.speechmatics.com\" target=\"_blank\" rel=\"noopener\">portal.speechmatics.com</a> (100&nbsp;$ de regalo) → <i>API Keys</i> → crear clave.</li></ol>Si el micrófono capta lejos o con ruido, prueba a desmarcar los filtros de voz.", "privacy": "🔒 <b>Privacidad:</b> la conversación no se guarda en ningún sitio. Al cerrar la aplicación se borra todo. Solo las claves y tus preferencias quedan guardadas en este dispositivo.", "save": "Guardar", "demo": "Ver demostración", "close": "Cerrar", "err_key_dg": "La clave de Deepgram no es válida o no tiene saldo. Revísala en ⚙️ Ajustes.", "err_conn": "No se pudo recuperar la conexión. Comprueba el wifi y vuelve a pulsar Empezar.", "info_reconnect": "Se cortó la conexión. Reconectando…", "err_missing_key": "Falta la clave de {engine}. Configúrala en ⚙️ Ajustes.", "err_mic": "No hay permiso para usar el micrófono. Actívalo en los ajustes del navegador.", "err_record": "Este navegador no puede grabar audio. Usa Chrome o Edge.", "err_sm_key": "No se pudo validar la clave de Speechmatics ({msg}). Revísala en ⚙️ Ajustes.", "err_audio": "No se pudo iniciar el audio en este navegador.", "saved_ok": "Guardado. Motor: {engine}. ¡Ya puedes pulsar Empezar!", "saved_nokey": "Guardado, pero falta la clave de {engine}.", "demo_banner": "Esto es una demostración con una conversación inventada.", "demo_script": [[0, "Hola abuela, ¿qué tal has dormido esta noche?"], [1, "Muy bien, hija. Me he levantado a las ocho y ya he desayunado."], [0, "Qué bien. Esta tarde vienen los primos a merendar."], [2, "¡Sí! Y traemos bizcocho de chocolate, el que te gusta."], [1, "Estupendo, entonces preparo café para todos."], [0, "Perfecto. Ah, y el domingo vamos todos a comer a la playa."]]}, "en": {"title": "Conversa: live captions", "empty": "Press the green button below to start listening to the conversation", "stopped": "Stopped", "connecting": "Connecting…", "reconnecting": "Reconnecting…", "demo_prefix": "Demo ", "start": "🎤 Start", "stop": "⏹ Stop", "person": "Person {n}", "tap_name": "Tap to set a name", "prev_conv": "Previous conversation", "confirm_clear": "Sure?", "font_minus": "Smaller text", "font_plus": "Larger text", "theme": "Switch theme", "clear": "Clear the conversation", "settings": "Settings", "lang_ui": "App language", "lang_asr": "Conversation language (what gets transcribed)", "engine": "Transcription engine", "key_dg": "Deepgram API key", "key_sm": "Speechmatics API key", "key_ph": "Paste the key here", "vocab": "Names and frequent words (optional)", "vocab_ph": "Martha, Villanueva, sponge cake…", "mic": "Microphone", "mic_auto": "Automatic", "mic_n": "Microphone {n}", "filters": "Chrome voice filters (noise and echo)", "help": "<b>How do I get the keys?</b> (only once per engine)<ol><li><b>Deepgram:</b> account at <a href=\"https://console.deepgram.com\" target=\"_blank\" rel=\"noopener\">console.deepgram.com</a> ($200 free) → <i>API Keys</i> → <i>Create a New API Key</i>.</li><li><b>Speechmatics:</b> account at <a href=\"https://portal.speechmatics.com\" target=\"_blank\" rel=\"noopener\">portal.speechmatics.com</a> ($100 free) → <i>API Keys</i> → create a key.</li></ol>If the microphone picks up from far away or with noise, try unticking the voice filters.", "privacy": "🔒 <b>Privacy:</b> the conversation is not stored anywhere. Closing the app deletes everything. Only the keys and your preferences stay on this device.", "save": "Save", "demo": "Watch a demo", "close": "Close", "err_key_dg": "The Deepgram key is invalid or has no credit. Check it in ⚙️ Settings.", "err_conn": "Could not recover the connection. Check the Wi-Fi and press Start again.", "info_reconnect": "Connection lost. Reconnecting…", "err_missing_key": "The {engine} key is missing. Set it in ⚙️ Settings.", "err_mic": "No permission to use the microphone. Enable it in the browser settings.", "err_record": "This browser cannot record audio. Use Chrome or Edge.", "err_sm_key": "Could not validate the Speechmatics key ({msg}). Check it in ⚙️ Settings.", "err_audio": "Could not start audio in this browser.", "saved_ok": "Saved. Engine: {engine}. You can press Start now!", "saved_nokey": "Saved, but the {engine} key is missing.", "demo_banner": "This is a demo with a made-up conversation.", "demo_script": [[0, "Hi Grandma, how did you sleep last night?"], [1, "Very well, dear. I got up at eight and I've already had breakfast."], [0, "Great. The cousins are coming over this afternoon."], [2, "Yes! And we're bringing chocolate cake, the one you like."], [1, "Wonderful, then I'll make coffee for everyone."], [0, "Perfect. Oh, and on Sunday we're all having lunch at the beach."]]}, "fr": {"title": "Conversa : sous-titres en direct", "empty": "Appuyez sur le bouton vert en bas pour commencer à écouter la conversation", "stopped": "Arrêté", "connecting": "Connexion…", "reconnecting": "Reconnexion…", "demo_prefix": "Démo ", "start": "🎤 Démarrer", "stop": "⏹ Arrêter", "person": "Personne {n}", "tap_name": "Touchez pour mettre un nom", "prev_conv": "Conversation précédente", "confirm_clear": "Vraiment effacer ?", "font_minus": "Texte plus petit", "font_plus": "Texte plus grand", "theme": "Changer de thème", "clear": "Effacer la conversation", "settings": "Réglages", "lang_ui": "Langue de l'application", "lang_asr": "Langue de la conversation (ce qui est transcrit)", "engine": "Moteur de transcription", "key_dg": "Clé API Deepgram", "key_sm": "Clé API Speechmatics", "key_ph": "Collez la clé ici", "vocab": "Noms et mots fréquents (facultatif)", "vocab_ph": "Marthe, Villanueva, gâteau…", "mic": "Microphone", "mic_auto": "Automatique", "mic_n": "Microphone {n}", "filters": "Filtres vocaux de Chrome (bruit et écho)", "help": "<b>Comment obtenir les clés ?</b> (une seule fois par moteur)<ol><li><b>Deepgram :</b> compte sur <a href=\"https://console.deepgram.com\" target=\"_blank\" rel=\"noopener\">console.deepgram.com</a> (200&nbsp;$ offerts) → <i>API Keys</i> → <i>Create a New API Key</i>.</li><li><b>Speechmatics :</b> compte sur <a href=\"https://portal.speechmatics.com\" target=\"_blank\" rel=\"noopener\">portal.speechmatics.com</a> (100&nbsp;$ offerts) → <i>API Keys</i> → créer une clé.</li></ol>Si le micro capte de loin ou avec du bruit, essayez de décocher les filtres vocaux.", "privacy": "🔒 <b>Confidentialité :</b> la conversation n'est enregistrée nulle part. Fermer l'application efface tout. Seules les clés et vos préférences restent sur cet appareil.", "save": "Enregistrer", "demo": "Voir la démo", "close": "Fermer", "err_key_dg": "La clé Deepgram est invalide ou sans crédit. Vérifiez-la dans ⚙️ Réglages.", "err_conn": "Impossible de rétablir la connexion. Vérifiez le wifi et appuyez de nouveau sur Démarrer.", "info_reconnect": "Connexion coupée. Reconnexion…", "err_missing_key": "La clé {engine} manque. Configurez-la dans ⚙️ Réglages.", "err_mic": "Pas d'autorisation pour le micro. Activez-la dans les réglages du navigateur.", "err_record": "Ce navigateur ne peut pas enregistrer l'audio. Utilisez Chrome ou Edge.", "err_sm_key": "Impossible de valider la clé Speechmatics ({msg}). Vérifiez-la dans ⚙️ Réglages.", "err_audio": "Impossible de démarrer l'audio dans ce navigateur.", "saved_ok": "Enregistré. Moteur : {engine}. Vous pouvez appuyer sur Démarrer !", "saved_nokey": "Enregistré, mais la clé {engine} manque.", "demo_banner": "Ceci est une démonstration avec une conversation inventée.", "demo_script": [[0, "Bonjour mamie, tu as bien dormi cette nuit ?"], [1, "Très bien, ma chérie. Je me suis levée à huit heures et j'ai déjà pris mon petit-déjeuner."], [0, "Tant mieux. Cet après-midi les cousins viennent goûter."], [2, "Oui ! Et on apporte le gâteau au chocolat, celui que tu aimes."], [1, "Formidable, alors je prépare du café pour tout le monde."], [0, "Parfait. Ah, et dimanche on va tous déjeuner à la plage."]]}, "de": {"title": "Conversa: Live-Untertitel", "empty": "Drück unten auf den grünen Knopf, um dem Gespräch zuzuhören", "stopped": "Gestoppt", "connecting": "Verbindung wird hergestellt…", "reconnecting": "Verbindung wird wiederhergestellt…", "demo_prefix": "Demo ", "start": "🎤 Starten", "stop": "⏹ Stopp", "person": "Person {n}", "tap_name": "Antippen, um einen Namen zu geben", "prev_conv": "Vorheriges Gespräch", "confirm_clear": "Sicher?", "font_minus": "Kleinere Schrift", "font_plus": "Größere Schrift", "theme": "Design wechseln", "clear": "Gespräch löschen", "settings": "Einstellungen", "lang_ui": "Sprache der App", "lang_asr": "Sprache des Gesprächs (was transkribiert wird)", "engine": "Transkriptions-Engine", "key_dg": "Deepgram-API-Schlüssel", "key_sm": "Speechmatics-API-Schlüssel", "key_ph": "Schlüssel hier einfügen", "vocab": "Namen und häufige Wörter (optional)", "vocab_ph": "Martha, Villanueva, Kuchen…", "mic": "Mikrofon", "mic_auto": "Automatisch", "mic_n": "Mikrofon {n}", "filters": "Sprachfilter von Chrome (Rauschen und Echo)", "help": "<b>Wie bekomme ich die Schlüssel?</b> (nur einmal pro Engine)<ol><li><b>Deepgram:</b> Konto auf <a href=\"https://console.deepgram.com\" target=\"_blank\" rel=\"noopener\">console.deepgram.com</a> (200&nbsp;$ geschenkt) → <i>API Keys</i> → <i>Create a New API Key</i>.</li><li><b>Speechmatics:</b> Konto auf <a href=\"https://portal.speechmatics.com\" target=\"_blank\" rel=\"noopener\">portal.speechmatics.com</a> (100&nbsp;$ geschenkt) → <i>API Keys</i> → Schlüssel anlegen.</li></ol>Wenn das Mikrofon von weitem oder mit Rauschen aufnimmt, probier es ohne die Sprachfilter.", "privacy": "🔒 <b>Datenschutz:</b> Das Gespräch wird nirgends gespeichert. Beim Schließen der App wird alles gelöscht. Nur die Schlüssel und deine Einstellungen bleiben auf diesem Gerät.", "save": "Speichern", "demo": "Demo ansehen", "close": "Schließen", "err_key_dg": "Der Deepgram-Schlüssel ist ungültig oder ohne Guthaben. Prüf ihn in ⚙️ Einstellungen.", "err_conn": "Die Verbindung ließ sich nicht wiederherstellen. Prüf das WLAN und drück erneut auf Starten.", "info_reconnect": "Verbindung abgebrochen. Neuer Versuch läuft…", "err_missing_key": "Der {engine}-Schlüssel fehlt. Trag ihn in ⚙️ Einstellungen ein.", "err_mic": "Keine Berechtigung für das Mikrofon. Aktiviere sie in den Browser-Einstellungen.", "err_record": "Dieser Browser kann kein Audio aufnehmen. Nutze Chrome oder Edge.", "err_sm_key": "Der Speechmatics-Schlüssel ließ sich nicht prüfen ({msg}). Prüf ihn in ⚙️ Einstellungen.", "err_audio": "Audio ließ sich in diesem Browser nicht starten.", "saved_ok": "Gespeichert. Engine: {engine}. Du kannst jetzt auf Starten drücken!", "saved_nokey": "Gespeichert, aber der {engine}-Schlüssel fehlt.", "demo_banner": "Das ist eine Demo mit einem erfundenen Gespräch.", "demo_script": [[0, "Hallo Oma, wie hast du heute Nacht geschlafen?"], [1, "Sehr gut, mein Kind. Ich bin um acht aufgestanden und habe schon gefrühstückt."], [0, "Schön. Heute Nachmittag kommen die Cousins zum Kaffee."], [2, "Ja! Und wir bringen Schokoladenkuchen mit, den du so magst."], [1, "Wunderbar, dann koche ich Kaffee für alle."], [0, "Perfekt. Ach, und am Sonntag essen wir alle am Strand."]]}, "pt": {"title": "Conversa: legendas ao vivo", "empty": "Toque no botão verde aqui embaixo para começar a ouvir a conversa", "stopped": "Parado", "connecting": "Conectando…", "reconnecting": "Reconectando…", "demo_prefix": "Demo ", "start": "🎤 Começar", "stop": "⏹ Parar", "person": "Pessoa {n}", "tap_name": "Toque para dar um nome", "prev_conv": "Conversa anterior", "confirm_clear": "Tem certeza?", "font_minus": "Letra menor", "font_plus": "Letra maior", "theme": "Trocar tema", "clear": "Apagar a conversa", "settings": "Ajustes", "lang_ui": "Idioma do app", "lang_asr": "Idioma da conversa (o que é transcrito)", "engine": "Motor de transcrição", "key_dg": "Chave de API da Deepgram", "key_sm": "Chave de API da Speechmatics", "key_ph": "Cole a chave aqui", "vocab": "Nomes e palavras frequentes (opcional)", "vocab_ph": "Marta, Villanueva, bolo…", "mic": "Microfone", "mic_auto": "Automático", "mic_n": "Microfone {n}", "filters": "Filtros de voz do Chrome (ruído e eco)", "help": "<b>Como consigo as chaves?</b> (só uma vez por motor)<ol><li><b>Deepgram:</b> conta em <a href=\"https://console.deepgram.com\" target=\"_blank\" rel=\"noopener\">console.deepgram.com</a> (US$&nbsp;200 grátis) → <i>API Keys</i> → <i>Create a New API Key</i>.</li><li><b>Speechmatics:</b> conta em <a href=\"https://portal.speechmatics.com\" target=\"_blank\" rel=\"noopener\">portal.speechmatics.com</a> (US$&nbsp;100 grátis) → <i>API Keys</i> → criar chave.</li></ol>Se o microfone captar de longe ou com ruído, experimente desmarcar os filtros de voz.", "privacy": "🔒 <b>Privacidade:</b> a conversa não fica guardada em lugar nenhum. Ao fechar o app, tudo é apagado. Só as chaves e as suas preferências ficam neste aparelho.", "save": "Salvar", "demo": "Ver demonstração", "close": "Fechar", "err_key_dg": "A chave da Deepgram é inválida ou está sem crédito. Confira em ⚙️ Ajustes.", "err_conn": "Não deu para recuperar a conexão. Confira o wi-fi e toque em Começar de novo.", "info_reconnect": "A conexão caiu. Reconectando…", "err_missing_key": "Falta a chave da {engine}. Configure em ⚙️ Ajustes.", "err_mic": "Sem permissão para usar o microfone. Ative nos ajustes do navegador.", "err_record": "Este navegador não consegue gravar áudio. Use o Chrome ou o Edge.", "err_sm_key": "Não deu para validar a chave da Speechmatics ({msg}). Confira em ⚙️ Ajustes.", "err_audio": "Não deu para iniciar o áudio neste navegador.", "saved_ok": "Salvo. Motor: {engine}. Já pode tocar em Começar!", "saved_nokey": "Salvo, mas falta a chave da {engine}.", "demo_banner": "Isto é uma demonstração com uma conversa inventada.", "demo_script": [[0, "Oi, vó, dormiu bem esta noite?"], [1, "Muito bem, filha. Levantei às oito e já tomei café."], [0, "Que bom. Hoje à tarde os primos vêm lanchar."], [2, "Sim! E vamos trazer bolo de chocolate, aquele que a senhora gosta."], [1, "Ótimo, então eu faço café para todo mundo."], [0, "Perfeito. Ah, e no domingo vamos todos almoçar na praia."]]}, "it": {"title": "Conversa: sottotitoli dal vivo", "empty": "Premi il pulsante verde qui sotto per iniziare ad ascoltare la conversazione", "stopped": "Fermo", "connecting": "Connessione…", "reconnecting": "Riconnessione…", "demo_prefix": "Demo ", "start": "🎤 Inizia", "stop": "⏹ Ferma", "person": "Persona {n}", "tap_name": "Tocca per dare un nome", "prev_conv": "Conversazione precedente", "confirm_clear": "Sicuro?", "font_minus": "Testo più piccolo", "font_plus": "Testo più grande", "theme": "Cambia tema", "clear": "Cancella la conversazione", "settings": "Impostazioni", "lang_ui": "Lingua dell'app", "lang_asr": "Lingua della conversazione (ciò che viene trascritto)", "engine": "Motore di trascrizione", "key_dg": "Chiave API Deepgram", "key_sm": "Chiave API Speechmatics", "key_ph": "Incolla qui la chiave", "vocab": "Nomi e parole frequenti (facoltativo)", "vocab_ph": "Marta, Villanueva, torta…", "mic": "Microfono", "mic_auto": "Automatico", "mic_n": "Microfono {n}", "filters": "Filtri vocali di Chrome (rumore ed eco)", "help": "<b>Come ottengo le chiavi?</b> (una sola volta per motore)<ol><li><b>Deepgram:</b> account su <a href=\"https://console.deepgram.com\" target=\"_blank\" rel=\"noopener\">console.deepgram.com</a> (200&nbsp;$ in regalo) → <i>API Keys</i> → <i>Create a New API Key</i>.</li><li><b>Speechmatics:</b> account su <a href=\"https://portal.speechmatics.com\" target=\"_blank\" rel=\"noopener\">portal.speechmatics.com</a> (100&nbsp;$ in regalo) → <i>API Keys</i> → crea una chiave.</li></ol>Se il microfono capta da lontano o con rumore, prova a togliere la spunta ai filtri vocali.", "privacy": "🔒 <b>Privacy:</b> la conversazione non viene salvata da nessuna parte. Chiudendo l'app si cancella tutto. Solo le chiavi e le tue preferenze restano su questo dispositivo.", "save": "Salva", "demo": "Guarda la demo", "close": "Chiudi", "err_key_dg": "La chiave Deepgram non è valida o è senza credito. Controllala in ⚙️ Impostazioni.", "err_conn": "Impossibile ripristinare la connessione. Controlla il wi-fi e premi di nuovo Inizia.", "info_reconnect": "Connessione interrotta. Riconnessione…", "err_missing_key": "Manca la chiave {engine}. Impostala in ⚙️ Impostazioni.", "err_mic": "Nessun permesso per il microfono. Attivalo nelle impostazioni del browser.", "err_record": "Questo browser non può registrare audio. Usa Chrome o Edge.", "err_sm_key": "Impossibile verificare la chiave Speechmatics ({msg}). Controllala in ⚙️ Impostazioni.", "err_audio": "Impossibile avviare l'audio in questo browser.", "saved_ok": "Salvato. Motore: {engine}. Puoi premere Inizia!", "saved_nokey": "Salvato, ma manca la chiave {engine}.", "demo_banner": "Questa è una dimostrazione con una conversazione inventata.", "demo_script": [[0, "Ciao nonna, come hai dormito stanotte?"], [1, "Benissimo, cara. Mi sono alzata alle otto e ho già fatto colazione."], [0, "Che bello. Oggi pomeriggio vengono i cugini per merenda."], [2, "Sì! E portiamo la torta al cioccolato, quella che ti piace."], [1, "Splendido, allora preparo il caffè per tutti."], [0, "Perfetto. Ah, e domenica andiamo tutti a pranzo al mare."]]}, "ja": {"title": "Conversa：ライブ字幕", "empty": "下の緑のボタンを押すと、会話の聞き取りを始めます", "stopped": "停止中", "connecting": "接続中…", "reconnecting": "再接続中…", "demo_prefix": "デモ ", "start": "🎤 開始", "stop": "⏹ 停止", "person": "話者{n}", "tap_name": "タップして名前をつける", "prev_conv": "前の会話", "confirm_clear": "消しますか？", "font_minus": "文字を小さく", "font_plus": "文字を大きく", "theme": "テーマを切り替え", "clear": "会話を消去", "settings": "設定", "lang_ui": "アプリの言語", "lang_asr": "会話の言語（文字起こしする言語）", "engine": "文字起こしエンジン", "key_dg": "Deepgram APIキー", "key_sm": "Speechmatics APIキー", "key_ph": "ここにキーを貼り付け", "vocab": "よく出る名前や言葉（任意）", "vocab_ph": "花子、田中、ケーキ…", "mic": "マイク", "mic_auto": "自動", "mic_n": "マイク{n}", "filters": "Chromeの音声フィルター（ノイズとエコー）", "help": "<b>キーはどうやって取得する？</b>（エンジンごとに一度だけ）<ol><li><b>Deepgram：</b><a href=\"https://console.deepgram.com\" target=\"_blank\" rel=\"noopener\">console.deepgram.com</a> でアカウント作成（200ドル分無料）→ <i>API Keys</i> → <i>Create a New API Key</i>。</li><li><b>Speechmatics：</b><a href=\"https://portal.speechmatics.com\" target=\"_blank\" rel=\"noopener\">portal.speechmatics.com</a> でアカウント作成（100ドル分無料）→ <i>API Keys</i> → キーを作成。</li></ol>マイクが遠くの音や雑音を拾うときは、音声フィルターのチェックを外してみてください。", "privacy": "🔒 <b>プライバシー：</b>会話はどこにも保存されません。アプリを閉じるとすべて消えます。この端末に残るのはキーと設定だけです。", "save": "保存", "demo": "デモを見る", "close": "閉じる", "err_key_dg": "Deepgramのキーが無効か、残高がありません。⚙️ 設定で確認してください。", "err_conn": "接続を回復できませんでした。Wi-Fiを確認して、もう一度「開始」を押してください。", "info_reconnect": "接続が切れました。再接続中…", "err_missing_key": "{engine}のキーがありません。⚙️ 設定で入力してください。", "err_mic": "マイクの使用が許可されていません。ブラウザの設定で許可してください。", "err_record": "このブラウザは音声を録音できません。ChromeかEdgeを使ってください。", "err_sm_key": "Speechmaticsのキーを確認できませんでした（{msg}）。⚙️ 設定で確認してください。", "err_audio": "このブラウザで音声を開始できませんでした。", "saved_ok": "保存しました。エンジン：{engine}。「開始」を押せます！", "saved_nokey": "保存しましたが、{engine}のキーがありません。", "demo_banner": "これは架空の会話によるデモです。", "demo_script": [[0, "おばあちゃん、おはよう。昨夜はよく眠れた？"], [1, "とてもよく眠れたわ。八時に起きて、もう朝ごはんも食べたのよ。"], [0, "よかった。今日の午後、いとこたちがおやつに来るよ。"], [2, "うん！おばあちゃんの好きなチョコレートケーキを持っていくね。"], [1, "それは嬉しいわ。じゃあ、みんなにコーヒーを入れましょう。"], [0, "いいね。あ、日曜日はみんなで海にお昼を食べに行くよ。"]]}};
+const LANG_NAMES = {"es": "Español", "en": "English", "fr": "Français", "de": "Deutsch", "pt": "Português", "it": "Italiano", "ja": "日本語"};
 const LS = {
   keyDg: "conversa_key",
   keySm: "conversa_key_sm",
@@ -348,8 +346,60 @@ const LS = {
   mic: "conversa_mic",
   filters: "conversa_filters",
   font: "conversa_font",
-  theme: "conversa_theme"
+  theme: "conversa_theme",
+  lang: "conversa_lang",
+  asr: "conversa_asr"
 };
+function pickLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q && I18N[q]) { localStorage.setItem(LS.lang, q); return q; }
+  const saved = localStorage.getItem(LS.lang);
+  if (saved && I18N[saved]) return saved;
+  const nav = (navigator.language || "es").slice(0, 2).toLowerCase();
+  return I18N[nav] ? nav : "es";
+}
+let LANG = pickLang();
+function t(key, vars) {
+  let s = (I18N[LANG] && I18N[LANG][key]) || I18N.es[key] || key;
+  if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]);
+  return s;
+}
+function asrLang() {
+  const a = localStorage.getItem(LS.asr);
+  return a && I18N[a] ? a : LANG;
+}
+function fillLangSelects() {
+  for (const [id, cur] of [["selLang", LANG], ["selAsr", asrLang()]]) {
+    const sel = $(id);
+    sel.innerHTML = "";
+    for (const code in LANG_NAMES) {
+      const o = document.createElement("option");
+      o.value = code; o.textContent = LANG_NAMES[code];
+      sel.appendChild(o);
+    }
+    sel.value = cur;
+  }
+}
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.title = t("title");
+  const m = document.querySelector('link[rel="manifest"]');
+  if (m) m.href = LANG === "es" ? "manifest.webmanifest" : "manifest-" + LANG + ".webmanifest";
+  const set = (id, key) => { const el = $(id); if (el) el.textContent = t(key); };
+  const title = (id, key) => { const el = $(id); if (el) el.title = t(key); };
+  set("empty", "empty");
+  title("btnFontMinus", "font_minus"); title("btnFontPlus", "font_plus"); title("btnTheme", "theme"); title("btnClear", "clear"); title("btnSettings", "settings");
+  set("dlgTitle", "settings"); set("lblLang", "lang_ui"); set("lblAsr", "lang_asr"); set("lblEngine", "engine");
+  set("lblKeyDg", "key_dg"); set("lblKeySm", "key_sm"); set("lblVocab", "vocab"); set("lblMic", "mic"); set("lblFilters", "filters");
+  $("inpKey").placeholder = t("key_ph"); $("inpKeySm").placeholder = t("key_ph"); $("inpVocab").placeholder = t("vocab_ph");
+  $("selMic").options[0].textContent = t("mic_auto");
+  $("helpBox").innerHTML = t("help");
+  $("privacyBox").innerHTML = t("privacy") + '<br><span style="opacity:.6">v1.3</span>';
+  set("btnSave", "save"); set("btnDemo", "demo"); set("btnCloseDlg", "close");
+  if (typeof state === "undefined" || state === "idle") { $("statusTxt").textContent = t("stopped"); $("btnMain").textContent = t("start"); }
+  document.querySelectorAll("button.who").forEach(b => { if (!b.dataset.named) b.textContent = t("person", { n: parseInt(b.dataset.spk, 10) + 1 }); });
+  fillLangSelects();
+}
 const COLORS = ["#1d6fd8", "#188a42", "#d97706", "#9333ea", "#dc2626", "#0d9488", "#b45309", "#4f46e5"];
 const ENGINE_NAMES = { deepgram: "Deepgram", speechmatics: "Speechmatics" };
 
@@ -410,25 +460,25 @@ function setStatus(txt, live) {
 }
 function setMainButton(listening) {
   const b = $("btnMain");
-  b.textContent = listening ? "⏹ Parar" : "🎤 Empezar";
+  b.textContent = listening ? t("stop") : t("start");
   b.className = listening ? "stop" : "";
 }
 function tickClock() {
   const s = Math.floor((Date.now() - sessionStart) / 1000);
   const mm = String(Math.floor(s / 60)).padStart(2, "0");
   const ss = String(s % 60).padStart(2, "0");
-  setStatus((demoRunning ? "Demo " : "") + mm + ":" + ss, true);
+  setStatus((demoRunning ? t("demo_prefix") : "") + mm + ":" + ss, true);
 }
 
 /* ---------- Transcripción en pantalla ---------- */
-function speakerLabel(i) { return speakerNames[i] || "Persona " + (i + 1); }
+function speakerLabel(i) { return speakerNames[i] || t("person", { n: i + 1 }); }
 
 function renameSpeaker(i, whoEl) {
   const input = document.createElement("input");
   input.type = "text";
   input.className = "who-edit";
   input.value = speakerNames[i] || "";
-  input.placeholder = "Persona " + (i + 1);
+  input.placeholder = t("person", { n: i + 1 });
   input.maxLength = 20;
   whoEl.replaceWith(input);
   input.focus();
@@ -437,6 +487,7 @@ function renameSpeaker(i, whoEl) {
     if (v) speakerNames[i] = v; else delete speakerNames[i];
     document.querySelectorAll('.who[data-spk="' + i + '"]').forEach(el => {
       el.textContent = speakerLabel(i);
+      if (v) el.dataset.named = "1"; else delete el.dataset.named;
     });
     const who = makeWho(i);
     input.replaceWith(who);
@@ -450,7 +501,8 @@ function makeWho(i) {
   who.className = "who";
   who.dataset.spk = i;
   who.textContent = speakerLabel(i);
-  who.title = "Toca para poner nombre";
+  if (speakerNames[i]) who.dataset.named = "1";
+  who.title = t("tap_name");
   who.onclick = () => renameSpeaker(i, who);
   return who;
 }
@@ -550,7 +602,7 @@ function archiveConversation() {
   wrap.className = "archive";
   const sum = document.createElement("summary");
   const t = new Date();
-  sum.textContent = "Conversación anterior · " +
+  sum.textContent = t("prev_conv") + " · " +
     String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
   wrap.appendChild(sum);
   const inner = document.createElement("div");
@@ -576,7 +628,7 @@ let clearArmed = false;
 $("btnClear").onclick = () => {
   if (!clearArmed) {
     clearArmed = true;
-    $("btnClear").textContent = "¿Sí?";
+    $("btnClear").textContent = t("confirm_clear");
     setTimeout(() => { clearArmed = false; $("btnClear").textContent = "🗑️"; }, 2500);
     return;
   }
@@ -635,18 +687,18 @@ function handleWsClose(ev) {
   if (currentEngine() === "deepgram" &&
       (ev.code === 1008 || ev.code === 4001 || ev.code === 4003)) {
     fullStop();
-    banner("La clave de Deepgram no es válida o no tiene saldo. Revísala en ⚙️ Ajustes.", "err");
+    banner(t("err_key_dg"), "err");
     return;
   }
   if (reconnectTries >= 6) {
     fullStop();
-    banner("No se pudo recuperar la conexión. Comprueba el wifi y vuelve a pulsar Empezar.", "err");
+    banner(t("err_conn"), "err");
     return;
   }
   reconnectTries++;
   state = "reconnecting";
-  setStatus("Reconectando…", false);
-  banner("Se cortó la conexión. Reconectando…", "info");
+  setStatus(t("reconnecting"), false);
+  banner(t("info_reconnect"), "info");
   setTimeout(() => { if (!userStopped) startListening(); }, 1200 * reconnectTries);
 }
 
@@ -654,7 +706,7 @@ async function startListening() {
   const engine = currentEngine();
   const key = localStorage.getItem(engine === "deepgram" ? LS.keyDg : LS.keySm);
   if (!key) {
-    banner("Falta la clave de " + ENGINE_NAMES[engine] + ". Configúrala en ⚙️ Ajustes.", "info");
+    banner(t("err_missing_key", { engine: ENGINE_NAMES[engine] }), "info");
     openSettings();
     return;
   }
@@ -662,7 +714,7 @@ async function startListening() {
   fatalError = false;
   banner("");
   state = "connecting";
-  setStatus("Conectando…", false);
+  setStatus(t("connecting"), false);
   setMainButton(true);
 
   try {
@@ -670,8 +722,8 @@ async function startListening() {
   } catch (e) {
     state = "idle";
     setMainButton(false);
-    setStatus("Parado", false);
-    banner("No hay permiso para usar el micrófono. Actívalo en los ajustes de Chrome.", "err");
+    setStatus(t("stopped"), false);
+    banner(t("err_mic"), "err");
     return;
   }
 
@@ -692,12 +744,12 @@ function connectDeepgram(key) {
   const mime = pickMime();
   if (!mime) {
     fullStop();
-    banner("Este navegador no puede grabar audio. Usa Chrome en la tablet.", "err");
+    banner(t("err_record"), "err");
     return;
   }
   const params = new URLSearchParams({
     model: "nova-3",
-    language: "es",
+    language: asrLang(),
     diarize: "true",
     smart_format: "true",
     interim_results: "true",
@@ -833,7 +885,7 @@ async function connectSpeechmatics(apiKey) {
     jwt = await smTempToken(apiKey);
   } catch (e) {
     fullStop();
-    banner("No se pudo validar la clave de Speechmatics (" + e.message + "). Revísala en ⚙️ Ajustes.", "err");
+    banner(t("err_sm_key", { msg: e.message }), "err");
     return;
   }
   if (userStopped) return;
@@ -845,7 +897,7 @@ async function connectSpeechmatics(apiKey) {
       message: "StartRecognition",
       audio_format: { type: "raw", encoding: "pcm_s16le", sample_rate: 16000 },
       transcription_config: {
-        language: "es",
+        language: asrLang(),
         operating_point: "enhanced",
         diarization: "speaker",
         speaker_diarization_config: { speaker_sensitivity: 0.6 },
@@ -866,7 +918,7 @@ async function connectSpeechmatics(apiKey) {
         beginSession();
         smStartAudio().catch(() => {
           fatalError = true;
-          banner("No se pudo iniciar el audio en este navegador.", "err");
+          banner(t("err_audio"), "err");
           try { ws.close(); } catch (_) {}
         });
         break;
@@ -920,7 +972,7 @@ function fullStop() {
   state = "idle";
   sessionStart = 0;
   setMainButton(false);
-  setStatus("Parado", false);
+  setStatus(t("stopped"), false);
   showInterim("");
 }
 
@@ -946,7 +998,7 @@ $("segSm").onclick = () => { pendingEngine = "speechmatics"; paintEngineSeg(pend
 async function fillMicList() {
   const sel = $("selMic");
   const saved = localStorage.getItem(LS.mic) || "";
-  sel.innerHTML = '<option value="">Automático</option>';
+  sel.innerHTML = '<option value="">' + t("mic_auto") + '</option>';
   try {
     const devs = await navigator.mediaDevices.enumerateDevices();
     let n = 0;
@@ -955,7 +1007,7 @@ async function fillMicList() {
       n++;
       const opt = document.createElement("option");
       opt.value = d.deviceId;
-      opt.textContent = d.label || "Micrófono " + n;
+      opt.textContent = d.label || t("mic_n", { n: n });
       sel.appendChild(opt);
     }
     sel.value = saved;
@@ -970,6 +1022,7 @@ function openSettings() {
   $("chkFilters").checked = localStorage.getItem(LS.filters) !== "0";
   pendingEngine = currentEngine();
   paintEngineSeg(pendingEngine);
+  fillLangSelects();
   fillMicList();
   dlg.showModal();
 }
@@ -985,23 +1038,21 @@ $("btnSave").onclick = () => {
   localStorage.setItem(LS.filters, $("chkFilters").checked ? "1" : "0");
   localStorage.setItem(LS.mic, $("selMic").value);
   localStorage.setItem(LS.engine, pendingEngine);
+  localStorage.setItem(LS.asr, $("selAsr").value);
+  const newLang = $("selLang").value;
+  if (I18N[newLang] && newLang !== LANG) { LANG = newLang; localStorage.setItem(LS.lang, newLang); applyLang(); }
   updateEngTag();
   dlg.close();
   const key = localStorage.getItem(pendingEngine === "deepgram" ? LS.keyDg : LS.keySm);
   banner(key
-    ? "Guardado. Motor: " + ENGINE_NAMES[pendingEngine] + ". ¡Ya puedes pulsar Empezar!"
-    : "Guardado, pero falta la clave de " + ENGINE_NAMES[pendingEngine] + ".", "info");
+    ? t("saved_ok", { engine: ENGINE_NAMES[pendingEngine] })
+    : t("saved_nokey", { engine: ENGINE_NAMES[pendingEngine] }), "info");
 };
 
 /* ---------- Modo demostración ---------- */
-const DEMO_SCRIPT = [
-  { speaker: 0, text: "Hola abuela, ¿qué tal has dormido esta noche?" },
-  { speaker: 1, text: "Muy bien, hija. Me he levantado a las ocho y ya he desayunado." },
-  { speaker: 0, text: "Qué bien. Esta tarde vienen los primos a merendar." },
-  { speaker: 2, text: "¡Sí! Y traemos bizcocho de chocolate, el que te gusta." },
-  { speaker: 1, text: "Estupendo, entonces preparo café para todos." },
-  { speaker: 0, text: "Perfecto. Ah, y el domingo vamos todos a comer a la playa." }
-];
+function demoScript() {
+  return (I18N[LANG].demo_script || I18N.es.demo_script).map(([speaker, text]) => ({ speaker, text }));
+}
 
 function fakeWords(entry) {
   return entry.text.split(" ").map(w => ({ punctuated_word: w, speaker: entry.speaker }));
@@ -1015,14 +1066,15 @@ function startDemo() {
   clockTimer = setInterval(tickClock, 1000);
   tickClock();
   setMainButton(true);
-  banner("Esto es una demostración con una conversación inventada.", "info");
+  banner(t("demo_banner"), "info");
   $("empty").style.display = "none";
 
   let i = 0;
+  const script = demoScript();
   function playEntry() {
     if (!demoRunning) return;
-    if (i >= DEMO_SCRIPT.length) { stopDemo(); return; }
-    const entry = DEMO_SCRIPT[i++];
+    if (i >= script.length) { stopDemo(); return; }
+    const entry = script[i++];
     const words = entry.text.split(" ");
     let j = 0;
     demoTimer = setInterval(() => {
@@ -1049,7 +1101,7 @@ function stopDemo() {
   clockTimer = null;
   sessionStart = 0;
   setMainButton(false);
-  setStatus("Parado", false);
+  setStatus(t("stopped"), false);
   showInterim("");
   banner("");
 }
@@ -1058,6 +1110,8 @@ $("btnDemo").onclick = startDemo;
 if (new URLSearchParams(location.search).get("demo") === "1") {
   window.addEventListener("load", () => setTimeout(startDemo, 400));
 }
+
+applyLang();
 
 /* ---------- Service worker ---------- */
 if ("serviceWorker" in navigator && location.protocol === "https:") {

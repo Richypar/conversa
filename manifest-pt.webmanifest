@@ -1,0 +1,25 @@
+{
+  "name": "Conversa: legendas ao vivo",
+  "short_name": "Conversa",
+  "description": "Transcrição ao vivo de conversas com separação de falantes, para pessoas surdas.",
+  "lang": "pt",
+  "start_url": "./?lang=pt",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1420",
+  "theme_color": "#0f1420",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

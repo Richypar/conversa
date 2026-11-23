@@ -1,6 +1,6 @@
-# Conversa — subtítulos en vivo para la abuela
+# Conversa: subtítulos en vivo para la abuela
 
-Webapp que transcribe conversaciones en tiempo real en español (castellano),
+Webapp que transcribe conversaciones en tiempo real (interfaz y transcripción en español, inglés, francés, alemán, portugués, italiano o japonés; v1.3),
 **distinguiendo quién habla** (cada persona con su color y su nombre), pensada
 para personas sordas. No guarda nada: al cerrar la app la conversación se borra.
 
@@ -47,5 +47,20 @@ demostración**, o abre la URL con `?demo=1`.
 ## Coste
 
 Deepgram Nova-3 en español con diarización: ~0,41 $/hora (tarifa promocional
-verificada en agosto de 2026). Uso típico de 30–60 h/mes ≈ 12–25 $/mes, pero los
+verificada en agosto de 2026). Uso típico de 30 a 60 h/mes ≈ 12 a 25 $/mes, pero los
 200 $ de crédito inicial cubren aproximadamente el primer año.
+
+## Idiomas (v1.3)
+
+- La interfaz está en 7 idiomas: se elige por `?lang=xx` en la URL, por la preferencia guardada
+  (⚙️ Ajustes → «Idioma de la app») o por el idioma del navegador.
+- «Idioma de la conversación» (Ajustes) es lo que se transcribe: se pasa como `language` a
+  Deepgram Nova-3 y a Speechmatics. Por defecto es el idioma de la app.
+- Hay un manifest por idioma (`manifest-xx.webmanifest`) para que «Añadir a pantalla de inicio»
+  muestre el nombre traducido; el service worker (caché `conversa-v6`) los precarga.
+
+## Dónde vive
+
+La app está publicada en **https://airpic.app/conversa/app/** (copia de estos 4 archivos + manifests
+en `cloud/web/conversa/app/` del repo de Airpic, con `noindex` y canonical añadidos en el `<head>`),
+con una landing en 7 idiomas en https://airpic.app/conversa/.

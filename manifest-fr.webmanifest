@@ -1,0 +1,25 @@
+{
+  "name": "Conversa : sous-titres en direct",
+  "short_name": "Conversa",
+  "description": "Transcription en direct des conversations avec distinction des locuteurs, pour les personnes sourdes.",
+  "lang": "fr",
+  "start_url": "./?lang=fr",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1420",
+  "theme_color": "#0f1420",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
