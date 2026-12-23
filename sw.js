@@ -1,5 +1,5 @@
 // Service worker mínimo: red primero, caché solo como respaldo si no hay conexión.
-const CACHE = "conversa-v6";
+const CACHE = "conversa-v7";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"].concat(["en","fr","de","pt","it","ja"].map(l => "./manifest-" + l + ".webmanifest"));
 
 self.addEventListener("install", e => {

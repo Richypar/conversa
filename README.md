@@ -1,12 +1,22 @@
 # Conversa: subtítulos en vivo para la abuela
 
-Webapp que transcribe conversaciones en tiempo real (interfaz y transcripción en español, inglés, francés, alemán, portugués, italiano o japonés; v1.3),
+Webapp que transcribe conversaciones en tiempo real (interfaz y transcripción en español, inglés, francés, alemán, portugués, italiano o japonés; v1.4),
 **distinguiendo quién habla** (cada persona con su color y su nombre), pensada
 para personas sordas. No guarda nada: al cerrar la app la conversación se borra.
 
-Usa la API de streaming de Deepgram (modelo Nova-3, `language=es`, `diarize=true`).
+Por defecto transcribe el propio navegador, sin clave ni cuenta. Con clave se puede usar Deepgram (Nova-3) o Speechmatics.
 
-## Puesta en marcha (una sola vez)
+## Motor sin clave y voces caseras (v1.4)
+
+- Usa `SpeechRecognition` del navegador. En Chrome el audio va a Google. Firefox no lo tiene.
+- La distinción de voces se calcula en el dispositivo: tono + timbre (13 MFCC) por frase, y se reagrupa toda la
+  conversación en el número de personas elegido (Ajustes). Las frases se cortan por los silencios de 0,4 s.
+- Medido el 23-12-2026 con lectores reales en español no usados en el ajuste, audio limpio: 96 a 100 % de frases
+  bien atribuidas con 2 personas y 88 a 99 % con 3. En una mesa real con ruido será peor. Sin medir todavía.
+- En móviles y tablets empieza en «No distinguir voces»: el micrófono puede no compartirse. Sin probar en tablet.
+- Si no se distinguen voces, el reconocimiento usa el micrófono del sistema, también en pruebas automáticas.
+
+## Puesta en marcha con Deepgram (opcional, una sola vez)
 
 1. **Clave de Deepgram**: crea una cuenta en https://console.deepgram.com
    (regalan 200 $ de saldo; a ~0,41 $/hora dan para más de 480 horas de uso).
@@ -37,7 +47,8 @@ demostración**, o abre la URL con `?demo=1`.
 
 ## Privacidad
 
-- El audio se envía en streaming a Deepgram solo para transcribirlo; con la
+- Sin clave, el audio lo procesa el servicio del navegador (en Chrome, Google).
+- Con Deepgram, el audio se envía en streaming a Deepgram solo para transcribirlo; con la
   configuración por defecto del proyecto no se almacena el audio de forma
   permanente (opción `mip_opt_out` disponible en la cuenta para desactivar
   también el programa de mejora de modelos).
@@ -57,7 +68,7 @@ verificada en agosto de 2026). Uso típico de 30 a 60 h/mes ≈ 12 a 25 $/mes, p
 - «Idioma de la conversación» (Ajustes) es lo que se transcribe: se pasa como `language` a
   Deepgram Nova-3 y a Speechmatics. Por defecto es el idioma de la app.
 - Hay un manifest por idioma (`manifest-xx.webmanifest`) para que «Añadir a pantalla de inicio»
-  muestre el nombre traducido; el service worker (caché `conversa-v6`) los precarga.
+  muestre el nombre traducido; el service worker (caché `conversa-v7`) los precarga.
 
 ## Dónde vive
 
